@@ -55,6 +55,11 @@ On RHEL 8 and Rocky Linux 8, the default `redis` package is Redis 5, which has n
 
 - `redis_logfile` - path to redis log file (default: `/var/log/redis/redis.log`)
 - `redis_syslog_enabled` - `"yes"` or `"no"`, if `"yes"` syslog will be enabled
+- `redis_logrotate_enabled` - when true, the role installs logrotate and a rule that rotates `redis_logfile` (default: `true`). Redis opens its log file for each line that it writes, so the rule only renames the file, and Redis continues in a new one without a restart. When false, the role doesn't install or change any rule, and a rule it installed before stays in place
+- `redis_logrotate_frequency` - `daily`, `weekly`, `monthly`, or `yearly` (default: `weekly`)
+- `redis_logrotate_rotate` - number of rotated files to keep (default: `12`, about three months with weekly rotation)
+
+The rule is `/etc/logrotate.d/<service name>`. For a package install, that's `redis-server` on Ubuntu and `redis` on RHEL and Rocky Linux, the file of the package's own rule, which the role's rule replaces. On RHEL and Rocky Linux, the package's rule also covered `/var/log/redis/sentinel.log`; the role doesn't configure Sentinel and doesn't rotate that file. For a source install, the rule is `redis_<port>`, so several instances on one host each get their own rule, as long as each has its own `redis_logfile`.
 
 ## Example Playbooks
 
@@ -136,6 +141,9 @@ molecule test
 | `default` | Install from package | `uv run molecule test` |
 | `install-from-source` | Install from source | `uv run molecule test -s install-from-source` |
 | `tls` | Install with TLS support | `uv run molecule test -s tls` |
+| `logrotate-disabled` | Install from package and from source with `redis_logrotate_enabled: false` | `uv run molecule test -s logrotate-disabled` |
+
+The `default` and `install-from-source` scenarios also run the log rotation tests in `molecule/shared/test_logrotate.py`.
 
 ### Environment Variables
 

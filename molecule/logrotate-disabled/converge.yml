@@ -1,0 +1,24 @@
+---
+# molecule.yml sets redis_install_from_source for each host.
+- name: Converge
+  hosts: all
+  become: true
+
+  pre_tasks:
+    - name: Define Redis variables
+      set_fact:
+        redis_logrotate_enabled: false
+
+    - name: Install prerequisites
+      block:
+        - name: Update apt cache
+          when: ansible_facts["os_family"] == "Debian"
+          apt:
+            update_cache: true
+            cache_valid_time: 600
+          changed_when: false
+
+  roles:
+    - role: "{{ playbook_dir }}/../.." # noqa: role-name[path]
+      tags:
+        - redis

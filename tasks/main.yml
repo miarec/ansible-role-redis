@@ -32,3 +32,9 @@
   include_tasks: configure.yml
   when:
     - _installed_redis.rc != 0 or redis_force_install|bool
+
+# Runs on every play, not only on install, so a host where Redis is already
+# installed gets the rule too.
+- name: Configure log rotation.
+  include_tasks: logrotate.yml
+  when: redis_logrotate_enabled | bool

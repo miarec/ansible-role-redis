@@ -27,6 +27,17 @@
     - redis_tls_enabled | bool
     - redis_install_from_source
 
+# logrotate ignores a frequency it doesn't know and skips the whole rule for
+# a bad count. Neither fails the play, so a typo would go unnoticed.
+- name: Check the log rotation variables
+  assert:
+    that:
+      - redis_logrotate_frequency in ['daily', 'weekly', 'monthly', 'yearly']
+      - redis_logrotate_rotate | string is match('^[0-9]+$')
+    fail_msg: "redis_logrotate_frequency must be daily, weekly, monthly, or yearly, and redis_logrotate_rotate must be a whole number."
+    quiet: true
+  when: redis_logrotate_enabled | bool
+
 # Check Host compatibility
 - name: Check for SystemD when installing from source.
   fail:
