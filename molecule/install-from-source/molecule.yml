@@ -28,6 +28,9 @@ provisioner:
     ANSIBLE_ROLES_PATH: ${MOLECULE_PROJECT_DIRECTORY}/../
 verifier:
   name: testinfra
+  # Log rotation tests, shared with the default scenario.
+  additional_files_or_dirs:
+    - ../../shared/test_logrotate.py
   options:
     s: true
     verbose: true

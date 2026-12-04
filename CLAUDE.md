@@ -18,7 +18,11 @@ Run molecule tests (uses uv for dependency management):
 ```bash
 uv run molecule test                          # package installation (default scenario)
 uv run molecule test -s install-from-source   # source installation scenario
+uv run molecule test -s tls                   # package installation with TLS
+uv run molecule test -s logrotate-disabled    # package and source installation without log rotation
 ```
+
+The `default` and `install-from-source` scenarios also run `molecule/shared/test_logrotate.py`.
 
 Run tests with specific OS/version:
 ```bash
@@ -43,12 +47,14 @@ uv run ansible-lint
 3. `tls_upload.yml` - uploads TLS files from the control machine (when a `redis_tls_*_src` variable is set)
 4. `tls_verify.yml` - fails if the Redis user cannot read a TLS file (when `redis_tls_enabled` is true)
 5. `configure.yml` - generates config, starts service
+6. `logrotate.yml` - installs logrotate and the rule for `redis_logfile` in `/etc/logrotate.d/<redis_service_name>`, which replaces the package's own rule (when `redis_logrotate_enabled` is true, on every play)
 
 **Key variables** (in `defaults/main.yml`):
 - `redis_install_from_source`: true/false for installation method
 - `redis_force_install`: reinstall even if Redis exists
 - `redis_version`: version to compile from source
 - `redis_tls_enabled`: serve TLS instead of plain TCP; a source install is compiled with TLS support (requires OpenSSL dev libs). `redis_make_tls` is the deprecated old name
+- `redis_logrotate_enabled`, `redis_logrotate_frequency`, `redis_logrotate_rotate`: log rotation for `redis_logfile`
 
 **OS-specific variables**: `vars/Debian.yml`, `vars/RedHat.yml` define package names and dependencies
 
@@ -57,6 +63,7 @@ uv run ansible-lint
 **Templates**:
 - `templates/redis.conf.j2` - Redis configuration
 - `templates/redis-server.service.j2` - systemd service unit
+- `templates/logrotate.j2` - logrotate rule
 
 ## Adding New Redis Versions
 

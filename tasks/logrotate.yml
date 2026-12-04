@@ -1,0 +1,18 @@
+---
+# The rule file is named after the service. For a package install, that's the
+# file of the package's own rule (redis-server on Debian, redis on RedHat), so
+# the role's rule replaces it. The package keeps a changed rule file on
+# upgrade, as it does for redis.conf.
+
+- name: Install logrotate | Log rotation
+  package:
+    name: logrotate
+    state: present
+
+- name: Install the logrotate rule for the Redis log file | Log rotation
+  template:
+    src: logrotate.j2
+    dest: /etc/logrotate.d/{{ redis_service_name }}
+    owner: root
+    group: root
+    mode: "0644"

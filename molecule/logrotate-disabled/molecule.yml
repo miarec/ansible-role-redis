@@ -1,0 +1,58 @@
+---
+# Runs the role with redis_logrotate_enabled: false on two hosts, one for
+# each install method.
+dependency:
+  name: galaxy
+driver:
+  name: docker
+platforms:
+  - name: ansible-role-redis-logrotate-disabled-package
+    image: ghcr.io/miarec/${MOLECULE_DISTRO:-ubuntu2404}-systemd:latest
+    command: ${MOLECULE_DOCKER_COMMAND:-"/sbin/init"}
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    tmpfs:
+      - /run
+      - /run/lock
+    environment:
+      container: docker
+    cgroupns_mode: host
+    privileged: true
+    pre_build_image: true
+    keep_volumes: false
+    groups:
+      - package
+  - name: ansible-role-redis-logrotate-disabled-source
+    image: ghcr.io/miarec/${MOLECULE_DISTRO:-ubuntu2404}-systemd:latest
+    command: ${MOLECULE_DOCKER_COMMAND:-"/sbin/init"}
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    tmpfs:
+      - /run
+      - /run/lock
+    environment:
+      container: docker
+    cgroupns_mode: host
+    privileged: true
+    pre_build_image: true
+    keep_volumes: false
+    groups:
+      - source
+provisioner:
+  name: ansible
+  playbooks:
+    converge: ${MOLECULE_PLAYBOOK:-converge.yml}
+  inventory:
+    group_vars:
+      package:
+        redis_install_from_source: false
+      source:
+        redis_install_from_source: true
+  env:
+    ANSIBLE_VERBOSITY: ${MOLECULE_ANSIBLE_VERBOSITY:-0}
+    ANSIBLE_ROLES_PATH: ${MOLECULE_PROJECT_DIRECTORY}/../
+verifier:
+  name: testinfra
+  options:
+    s: true
+    verbose: true

@@ -72,6 +72,20 @@ redis_syslog_ident: "{{ redis_service_name }}"
 redis_syslog_facility: USER
 # Syslog facility. Must be USER or LOCAL0-LOCAL7
 
+# Log rotation
+# When true, the role installs logrotate and a rule for redis_logfile in
+# /etc/logrotate.d/<redis_service_name>. For a package install, that's the
+# file of the package's own rule, which the role's rule replaces, so logrotate
+# never finds two rules for the log file. For a source install, the port in
+# the service name keeps the rules of several instances apart; give each
+# instance its own redis_logfile. When false, the role doesn't install or
+# change any rule, and a rule it installed before stays in place.
+redis_logrotate_enabled: true
+# daily, weekly, monthly, or yearly
+redis_logrotate_frequency: weekly
+# Number of rotated files to keep. With weekly rotation, 12 keeps about three months.
+redis_logrotate_rotate: 12
+
 # Snapshotting
 
 redis_save:

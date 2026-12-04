@@ -1,0 +1,14 @@
+{{ ansible_managed | comment }}
+#
+# Redis opens the log file for each line that it writes, so renaming the file
+# is enough: no copytruncate and no signal. The su line rotates the file as
+# the owner of the log folder, not as root.
+{{ redis_logfile }} {
+    {{ redis_logrotate_frequency }}
+    rotate {{ redis_logrotate_rotate }}
+    su {{ redis_user }} {{ redis_group }}
+    missingok
+    notifempty
+    compress
+    delaycompress
+}
